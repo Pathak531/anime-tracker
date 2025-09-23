@@ -1,7 +1,7 @@
-import { useQuery, useMutation, useQueryClient } from 'react-query'
-import showsApi, { Show, ShowSearchParams, ShowSearchResponse } from '../utils/showsApi'
+import { useQuery } from '@tanstack/react-query'
+import showsApi from '../utils/showsApi'
 
-export function useShows(params: ShowSearchParams = {}) {
+export function useShows(params: any = {}) {
   return useQuery(
     ['shows', params],
     () => showsApi.searchShows(params),
@@ -65,3 +65,4 @@ export function useRecommendations(showId: string, limit: number = 10) {
     }
   )
 }
+

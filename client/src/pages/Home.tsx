@@ -1,23 +1,31 @@
-import { Link } from 'react-router-dom'
+import React from 'react'
+import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { useTheme } from '../hooks/useTheme'
-import { 
-  BookOpen, 
-  Users, 
-  TrendingUp, 
-  Shield, 
-  Star, 
+import {
+  BookOpen,
+  Users,
+  TrendingUp,
+  Shield,
+  Star,
   Zap,
-  ArrowRight,
-  Play,
-  CheckCircle
+  ArrowRight
 } from 'lucide-react'
 
-export default function Home() {
-  const { isAuthenticated } = useAuth()
-  const { theme, setTheme } = useTheme()
+type Feature = {
+  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>
+  title: string
+  description: string
+}
 
-  const features = [
+export default function Home() {
+  const { isAuthenticated, user } = useAuth()
+
+  if (isAuthenticated && user?.isAdmin) {
+    // If admin is logged in, redirect to admin dashboard directly
+    return <Navigate to="/admin/dashboard" replace />
+  }
+
+  const features: Feature[] = [
     {
       icon: BookOpen,
       title: 'Track Your Progress',
@@ -58,63 +66,7 @@ export default function Home() {
   ]
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b border-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between">
-            <div className="flex items-center">
-              <h1 className="text-2xl font-bold text-foreground">Anime Tracker</h1>
-            </div>
-            
-            <div className="flex items-center space-x-4">
-              {/* Theme toggle */}
-              <div className="flex items-center space-x-1 bg-muted rounded-md p-1">
-                <button
-                  onClick={() => setTheme('light')}
-                  className={`p-1.5 rounded-sm transition-colors ${
-                    theme === 'light' ? 'bg-background shadow-sm' : 'hover:bg-accent'
-                  }`}
-                >
-                  <Play className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => setTheme('dark')}
-                  className={`p-1.5 rounded-sm transition-colors ${
-                    theme === 'dark' ? 'bg-background shadow-sm' : 'hover:bg-accent'
-                  }`}
-                >
-                  <CheckCircle className="w-4 h-4" />
-                </button>
-              </div>
-              
-              {isAuthenticated ? (
-                <Link
-                  to="/app"
-                  className="btn-primary"
-                >
-                  Go to Dashboard
-                </Link>
-              ) : (
-                <div className="flex items-center space-x-2">
-                  <Link
-                    to="/login"
-                    className="btn-outline"
-                  >
-                    Sign In
-                  </Link>
-                  <Link
-                    to="/register"
-                    className="btn-primary"
-                  >
-                    Get Started
-                  </Link>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen">
 
       {/* Hero Section */}
       <section className="py-20">
@@ -140,7 +92,7 @@ export default function Home() {
               </Link>
             )}
             <Link
-              to="/app"
+              to="/shows"
               className="btn-outline text-lg px-8 py-3"
             >
               Explore Features
@@ -176,19 +128,22 @@ export default function Home() {
           </div>
           
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {features.map((feature) => (
-              <div key={feature.title} className="card p-6">
-                <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 text-primary mb-4">
-                  <feature.icon className="w-6 h-6" />
+            {features.map((feature) => {
+              const Icon = feature.icon
+              return (
+                <div key={feature.title} className="card p-6">
+                  <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 text-primary mb-4">
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-foreground mb-2">
+                    {feature.title}
+                  </h3>
+                  <p className="text-muted-foreground">
+                    {feature.description}
+                  </p>
                 </div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">
-                  {feature.title}
-                </h3>
-                <p className="text-muted-foreground">
-                  {feature.description}
-                </p>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       </section>
@@ -200,7 +155,7 @@ export default function Home() {
             Ready to start tracking your shows?
           </h2>
           <p className="mt-4 text-lg text-primary-foreground/90">
-            Join thousands of anime and TV series fans who are already using Anime Tracker.
+            Join thousands of anime and TV series fans who are already using Anime & TV Series Tracker.
           </p>
           <div className="mt-10">
             {!isAuthenticated ? (
@@ -213,7 +168,7 @@ export default function Home() {
               </Link>
             ) : (
               <Link
-                to="/app"
+                to="/dashboard"
                 className="btn bg-primary-foreground text-primary hover:bg-primary-foreground/90 text-lg px-8 py-3"
               >
                 Go to Dashboard
@@ -228,7 +183,7 @@ export default function Home() {
       <footer className="border-t border-border py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h3 className="text-lg font-semibold text-foreground mb-2">Anime Tracker</h3>
+            <h3 className="text-lg font-semibold text-foreground mb-2">Anime & TV Series Tracker</h3>
             <p className="text-muted-foreground">
               Built with ❤️ for anime and TV series fans
             </p>

@@ -1,0 +1,7 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.next.json" },
+    { "path": "./client/tsconfig.json" }
+  ]
+}

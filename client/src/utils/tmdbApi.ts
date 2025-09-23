@@ -1,6 +1,17 @@
-const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY
-const TMDB_BASE_URL = import.meta.env.VITE_TMDB_BASE_URL
-const TMDB_IMAGE_BASE_URL = import.meta.env.VITE_TMDB_IMAGE_BASE_URL
+const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY || '83a743ab1e691048a226c2ca476bf86a'
+const TMDB_BASE_URL = import.meta.env.VITE_TMDB_BASE_URL || 'https://api.themoviedb.org/3'
+const TMDB_IMAGE_BASE_URL = import.meta.env.VITE_TMDB_IMAGE_BASE_URL || 'https://image.tmdb.org/t/p'
+
+// Validate required environment variables
+if (!TMDB_API_KEY) {
+  throw new Error('VITE_TMDB_API_KEY is not defined. Please set it in your environment variables.')
+}
+if (!TMDB_BASE_URL) {
+  throw new Error('VITE_TMDB_BASE_URL is not defined. Please set it in your environment variables.')
+}
+if (!TMDB_IMAGE_BASE_URL) {
+  throw new Error('VITE_TMDB_IMAGE_BASE_URL is not defined. Please set it in your environment variables.')
+}
 
 export interface TMDBShow {
   id: number
@@ -58,6 +69,28 @@ export interface TMDBGenre {
 
 export interface TMDBGenresResponse {
   genres: TMDBGenre[]
+}
+
+export interface TMDBWatchProvider {
+  display_priority: number
+  logo_path: string
+  provider_id: number
+  provider_name: string
+}
+
+export interface TMDBWatchProviders {
+  link: string
+  flatrate?: TMDBWatchProvider[]
+  rent?: TMDBWatchProvider[]
+  buy?: TMDBWatchProvider[]
+  ads?: TMDBWatchProvider[]
+}
+
+export interface TMDBWatchProvidersResponse {
+  id: number
+  results: {
+    [countryCode: string]: TMDBWatchProviders
+  }
 }
 
 class TMDBApi {
@@ -205,6 +238,16 @@ class TMDBApi {
     return this.request<TMDBSearchResponse>(`/trending/all/${timeWindow}`, { page })
   }
 
+  // Get movie watch providers
+  async getMovieWatchProviders(movieId: number): Promise<TMDBWatchProvidersResponse> {
+    return this.request<TMDBWatchProvidersResponse>(`/movie/${movieId}/watch/providers`)
+  }
+
+  // Get TV show watch providers
+  async getTVWatchProviders(tvId: number): Promise<TMDBWatchProvidersResponse> {
+    return this.request<TMDBWatchProvidersResponse>(`/tv/${tvId}/watch/providers`)
+  }
+
   // Utility function to get full image URL
   getImageUrl(path: string, size: string = 'w500'): string {
     if (!path) return ''
@@ -228,3 +271,4 @@ class TMDBApi {
 }
 
 export default new TMDBApi()
+

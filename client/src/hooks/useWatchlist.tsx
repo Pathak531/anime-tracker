@@ -1,28 +1,33 @@
-import { useQuery, useMutation, useQueryClient } from 'react-query'
-import watchlistApi, { 
-  WatchlistItem, 
-  AddToWatchlistData, 
-  UpdateWatchlistData, 
-  WatchlistStats 
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import watchlistApi, {
+  AddToWatchlistData,
+  UpdateWatchlistData
 } from '../utils/watchlistApi'
+import { useAuth } from './useAuth'
 
 export function useWatchlist(status?: string, page: number = 1, limit: number = 20) {
+  const { isAuthenticated } = useAuth()
+
   return useQuery(
     ['watchlist', status, page, limit],
     () => watchlistApi.getWatchlist(status, page, limit),
     {
       keepPreviousData: true,
       staleTime: 2 * 60 * 1000, // 2 minutes
+      enabled: isAuthenticated
     }
   )
 }
 
 export function useWatchlistStats() {
+  const { isAuthenticated } = useAuth()
+
   return useQuery(
     ['watchlist', 'stats'],
     () => watchlistApi.getWatchlistStats(),
     {
       staleTime: 5 * 60 * 1000, // 5 minutes
+      enabled: isAuthenticated
     }
   )
 }
@@ -47,6 +52,8 @@ export function useAddToWatchlist() {
         // Invalidate and refetch watchlist queries
         queryClient.invalidateQueries(['watchlist'])
         queryClient.invalidateQueries(['watchlist', 'stats'])
+        // Refresh AI recommendations
+        queryClient.invalidateQueries(['ai-recommendations'])
       },
     }
   )
@@ -63,6 +70,8 @@ export function useUpdateWatchlistItem() {
         // Invalidate and refetch watchlist queries
         queryClient.invalidateQueries(['watchlist'])
         queryClient.invalidateQueries(['watchlist', 'stats'])
+        // Refresh AI recommendations
+        queryClient.invalidateQueries(['ai-recommendations'])
       },
     }
   )
@@ -78,6 +87,8 @@ export function useRemoveFromWatchlist() {
         // Invalidate and refetch watchlist queries
         queryClient.invalidateQueries(['watchlist'])
         queryClient.invalidateQueries(['watchlist', 'stats'])
+        // Refresh AI recommendations
+        queryClient.invalidateQueries(['ai-recommendations'])
       },
     }
   )
@@ -94,6 +105,8 @@ export function useMarkEpisodeWatched() {
         // Invalidate and refetch watchlist queries
         queryClient.invalidateQueries(['watchlist'])
         queryClient.invalidateQueries(['watchlist', 'stats'])
+        // Refresh AI recommendations
+        queryClient.invalidateQueries(['ai-recommendations'])
       },
     }
   )
@@ -109,3 +122,4 @@ export function useSearchWatchlist() {
     }
   )
 }
+

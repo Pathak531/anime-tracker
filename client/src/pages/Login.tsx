@@ -2,15 +2,16 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
+import toast from 'react-hot-toast'
 
 export default function Login() {
-  const [email, setEmail] = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
-  
-  const { login } = useAuth()
+
+  const { login, user } = useAuth()
   const navigate = useNavigate()
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -19,10 +20,15 @@ export default function Login() {
     setIsLoading(true)
 
     try {
-      await login(email, password)
-      navigate('/app')
+      await login(username, password)
+      toast.success('Login successful')
+      if (user?.isAdmin) {
+        navigate('/admin/dashboard')
+      } else {
+        navigate('/')
+      }
     } catch (err: any) {
-      setError(err.message || 'Login failed. Please try again.')
+      setError(err.message || 'An unknown error occurred. Please try again.');
     } finally {
       setIsLoading(false)
     }
@@ -47,19 +53,19 @@ export default function Login() {
 
           <div className="space-y-4">
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
-                Email Address
+              <label htmlFor="username" className="block text-sm font-medium text-foreground mb-2">
+                Username
               </label>
               <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
+                id="username"
+                name="username"
+                type="text"
+                autoComplete="username"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
                 className="input"
-                placeholder="Enter your email"
+                placeholder="Enter your username"
               />
             </div>
 
@@ -108,9 +114,9 @@ export default function Login() {
             </div>
 
             <div className="text-sm">
-              <a href="#" className="font-medium text-primary hover:text-primary/80">
+              <Link to="/forgot-password" className="font-medium text-primary hover:text-primary/80">
                 Forgot your password?
-              </a>
+              </Link>
             </div>
           </div>
 

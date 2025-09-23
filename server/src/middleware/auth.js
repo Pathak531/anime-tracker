@@ -1,114 +1,38 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
+const JWT_SECRET = process.env.JWT_SECRET || 'your_jwt_secret';
+
 const auth = async (req, res, next) => {
   try {
-    // Get token from header
-    const token = req.header('Authorization')?.replace('Bearer ', '');
-    
-    if (!token) {
-      return res.status(401).json({
-        error: 'Access denied',
-        message: 'No token provided'
-      });
+    const authHeader = req.header('Authorization');
+
+    if (!authHeader) {
+      return res.status(401).json({ error: 'No token provided', message: 'No token provided' });
     }
 
-    // Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret');
-    
-    // Get user from token
-    const user = await User.findById(decoded.userId).select('-password');
-    
-    if (!user) {
-      return res.status(401).json({
-        error: 'Access denied',
-        message: 'Invalid token'
-      });
+    if (!authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ error: 'Invalid token format', message: 'Invalid token format' });
     }
 
-    // Check if user is still active
-    if (!user.isVerified && process.env.NODE_ENV === 'production') {
-      return res.status(401).json({
-        error: 'Account not verified',
-        message: 'Please verify your account before accessing this resource'
-      });
+    const token = authHeader.substring(7); // Remove 'Bearer ' prefix
+
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET);
+      const user = await User.findById(decoded.id);
+
+      if (!user) {
+        return res.status(401).json({ error: 'User not found', message: 'User not found' });
+      }
+
+      req.user = { _id: user._id, id: user._id.toString(), username: user.username, isAdmin: user.isAdmin };
+      next();
+    } catch (jwtError) {
+      return res.status(401).json({ error: 'Token is not valid', message: 'Token is not valid' });
     }
-
-    // Add user to request object
-    req.user = user;
-    next();
-
   } catch (error) {
     console.error('Auth middleware error:', error);
-    
-    if (error.name === 'JsonWebTokenError') {
-      return res.status(401).json({
-        error: 'Invalid token',
-        message: 'Token is not valid'
-      });
-    }
-    
-    if (error.name === 'TokenExpiredError') {
-      return res.status(401).json({
-        error: 'Token expired',
-        message: 'Token has expired, please login again'
-      });
-    }
-
-    res.status(500).json({
-      error: 'Server error',
-      message: 'Authentication failed'
-    });
-  }
-};
-
-// Optional auth middleware for routes that can work with or without authentication
-const optionalAuth = async (req, res, next) => {
-  try {
-    const token = req.header('Authorization')?.replace('Bearer ', '');
-    
-    if (token) {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret');
-      const user = await User.findById(decoded.userId).select('-password');
-      
-      if (user) {
-        req.user = user;
-      }
-    }
-    
-    next();
-  } catch (error) {
-    // Continue without authentication if token is invalid
-    next();
-  }
-};
-
-// Admin middleware for admin-only routes
-const adminAuth = async (req, res, next) => {
-  try {
-    // First check if user is authenticated
-    if (!req.user) {
-      return res.status(401).json({
-        error: 'Access denied',
-        message: 'Authentication required'
-      });
-    }
-
-    // Check if user is admin
-    if (!req.user.isAdmin) {
-      return res.status(403).json({
-        error: 'Access denied',
-        message: 'Admin access required'
-      });
-    }
-
-    next();
-  } catch (error) {
-    console.error('Admin auth middleware error:', error);
-    res.status(500).json({
-      error: 'Server error',
-      message: 'Admin authentication failed'
-    });
+    res.status(500).json({ error: 'Server error' });
   }
 };
 

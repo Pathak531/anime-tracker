@@ -14,8 +14,8 @@ export default function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
-  
-  const { register } = useAuth()
+
+  const { register, user } = useAuth()
   const navigate = useNavigate()
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -29,6 +29,20 @@ export default function Register() {
     e.preventDefault()
     setError('')
 
+    // Check if terms checkbox is checked
+    const termsCheckbox = document.getElementById('terms') as HTMLInputElement
+    if (!termsCheckbox?.checked) {
+      setError('Please agree to the Terms of Service and Privacy Policy')
+      return
+    }
+
+    // Validate username pattern
+    const usernameRegex = /^[a-zA-Z0-9_-]+$/
+    if (!usernameRegex.test(formData.username)) {
+      setError('Username can only contain letters, numbers, underscores, and hyphens')
+      return
+    }
+
     if (formData.password !== formData.confirmPassword) {
       setError('Passwords do not match')
       return
@@ -39,13 +53,42 @@ export default function Register() {
       return
     }
 
+    // Validate password requirements
+    if (!/[A-Z]/.test(formData.password)) {
+      setError('Password must contain at least one uppercase letter')
+      return
+    }
+
+    if (!/[a-z]/.test(formData.password)) {
+      setError('Password must contain at least one lowercase letter')
+      return
+    }
+
+    if (!/\d/.test(formData.password)) {
+      setError('Password must contain at least one number')
+      return
+    }
+
     setIsLoading(true)
 
     try {
       await register(formData.username, formData.email, formData.password)
-      navigate('/app')
+      if (user?.isAdmin) {
+        navigate('/admin')
+      } else {
+        navigate('/')
+      }
     } catch (err: any) {
-      setError(err.message || 'Registration failed. Please try again.')
+      console.error('Registration error:', err)
+      // Display server validation errors if available
+      if (err.response?.data?.details && Array.isArray(err.response.data.details)) {
+        const validationErrors = err.response.data.details.map((detail: { param?: string; msg: string }) => detail.param ? `${detail.param}: ${detail.msg}` : detail.msg).join('. ');
+        setError(validationErrors);
+      } else if (err.response?.data?.message) {
+        setError(err.response.data.message);
+      } else {
+        setError(err.message || 'Registration failed. Please try again.');
+      }
     } finally {
       setIsLoading(false)
     }
@@ -64,7 +107,7 @@ export default function Register() {
         <div className="text-center">
           <h1 className="text-3xl font-bold text-foreground">Create Account</h1>
           <p className="mt-2 text-muted-foreground">
-            Join Anime Tracker and start tracking your shows
+            Join Anime & TV Series Tracker and start tracking your shows
           </p>
         </div>
 
@@ -140,13 +183,13 @@ export default function Register() {
                   )}
                 </button>
               </div>
-              
+
               {/* Password requirements */}
               <div className="mt-2 space-y-1">
                 {passwordRequirements.map((req, index) => (
                   <div key={index} className="flex items-center space-x-2">
-                    <CheckCircle 
-                      className={`w-4 h-4 ${req.met ? 'text-green-500' : 'text-muted-foreground'}`} 
+                    <CheckCircle
+                      className={`w-4 h-4 ${req.met ? 'text-green-500' : 'text-muted-foreground'}`}
                     />
                     <span className={`text-xs ${req.met ? 'text-green-600' : 'text-muted-foreground'}`}>
                       {req.label}
@@ -187,23 +230,23 @@ export default function Register() {
             </div>
           </div>
 
-          <div className="flex items-center">
+          <div className="flex items-start">
             <input
               id="terms"
               name="terms"
               type="checkbox"
               required
-              className="h-4 w-4 text-primary focus:ring-primary border-border rounded"
+              className="h-4 w-4 text-primary focus:ring-primary border-border rounded mt-0.5"
             />
             <label htmlFor="terms" className="ml-2 block text-sm text-muted-foreground">
               I agree to the{' '}
-              <a href="#" className="font-medium text-primary hover:text-primary/80">
+              <Link to="/terms-of-service" className="font-medium text-primary hover:text-primary/80">
                 Terms of Service
-              </a>{' '}
+              </Link>{' '}
               and{' '}
-              <a href="#" className="font-medium text-primary hover:text-primary/80">
+              <Link to="/privacy-policy" className="font-medium text-primary hover:text-primary/80">
                 Privacy Policy
-              </a>
+              </Link>
             </label>
           </div>
 

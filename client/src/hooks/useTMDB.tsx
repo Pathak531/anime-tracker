@@ -1,5 +1,5 @@
-import { useQuery } from 'react-query'
-import tmdbApi, { TMDBShow, TMDBShowDetails } from '../utils/tmdbApi'
+import { useQuery } from '@tanstack/react-query'
+import tmdbApi from '../utils/tmdbApi'
 
 // Search hooks
 export function useTMDBSearch(query: string, page: number = 1) {
@@ -223,3 +223,27 @@ export function useTMDBTVShowsByGenre(genreId: number, page: number = 1) {
     }
   )
 }
+
+// Watch providers hooks
+export function useTMDBMovieWatchProviders(movieId: number) {
+  return useQuery(
+    ['tmdb', 'movie', 'watch-providers', movieId],
+    () => tmdbApi.getMovieWatchProviders(movieId),
+    {
+      enabled: !!movieId,
+      staleTime: 60 * 60 * 1000, // 1 hour
+    }
+  )
+}
+
+export function useTMDBTVWatchProviders(tvId: number) {
+  return useQuery(
+    ['tmdb', 'tv', 'watch-providers', tvId],
+    () => tmdbApi.getTVWatchProviders(tvId),
+    {
+      enabled: !!tvId,
+      staleTime: 60 * 60 * 1000, // 1 hour
+    }
+  )
+}
+

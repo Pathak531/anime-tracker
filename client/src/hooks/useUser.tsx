@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from 'react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import authApi, { User } from '../utils/authApi'
 
 export function useCurrentUser() {
@@ -49,3 +49,4 @@ export function useRefreshToken() {
     }
   )
 }
+
